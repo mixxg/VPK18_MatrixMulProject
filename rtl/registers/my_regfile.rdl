@@ -1,0 +1,439 @@
+regfile matrixmul_rf {
+    name = "Регистры ускорителя матричных операций";
+    default regwidth = 32;
+    default accesswidth = 32;
+
+    reg version_reg {
+        name = "Версия";
+        desc = "Текущая версия IP-блока.";
+
+        field {
+            name = "Версия IP-блока";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } version[31:0] = 0;
+    };
+
+    reg ctrl_reg {
+        name = "Управление";
+        desc = "Команды управления и разрешения работы вычислительных элементов.";
+
+        field {
+            name = "Запуск вычисления";
+            sw = rw;
+            hw = r;
+            singlepulse;
+        } start[0:0] = 0;
+
+        field {
+            name = "Сброс активен, пока бит установлен";
+            sw = rw;
+            hw = r;
+        } rst[1:1] = 0;
+
+        field {
+            name = "Очистка аккумуляторов";
+            sw = rw;
+            hw = r;
+            singlepulse;
+        } clr[2:2] = 0;
+
+        field {
+            name = "Разрешение работы PE1";
+            sw = rw;
+            hw = r;
+        } pe0_en[3:3] = 0;
+
+        field {
+            name = "Разрешение работы PE2";
+            sw = rw;
+            hw = r;
+        } pe1_en[4:4] = 0;
+
+        field {
+            name = "Разрешение работы PE3";
+            sw = rw;
+            hw = r;
+        } pe2_en[5:5] = 0;
+
+        field {
+            name = "Разрешение работы PE4";
+            sw = rw;
+            hw = r;
+        } pe3_en[6:6] = 0;
+
+        field {
+            name = "Сброс счётчика клиппирования";
+            sw = rw;
+            hw = r;
+            singlepulse;
+        } clip_cnt_clr[7:7] = 0;
+    };
+
+    reg status_reg {
+        name = "Состояние";
+        desc = "Состояние вычисления, выходного FIFO и доступа к входной RAM.";
+
+        field {
+            name = "Выполняется вычисление";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } busy[0:0] = 0;
+
+        field {
+            name = "Вычисление завершено";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } done[1:1] = 0;
+
+        field {
+            name = "Готовность к новому вычислению";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } idle[2:2] = 1;
+
+        field {
+            name = "PE1 работает";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } pe0_working[3:3] = 0;
+
+        field {
+            name = "PE2 работает";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } pe1_working[4:4] = 0;
+
+        field {
+            name = "PE3 работает";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } pe2_working[5:5] = 0;
+
+        field {
+            name = "PE4 работает";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } pe3_working[6:6] = 0;
+
+        field {
+            name = "Выходной FIFO пуст";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } fifo_empty[7:7] = 1;
+
+        field {
+            name = "Выходной FIFO заполнен";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } fifo_full[8:8] = 0;
+
+        field {
+            name = "Выполняется запрос к входной RAM";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } mem_busy[9:9] = 0;
+
+        field {
+            name = "Запрос к входной RAM завершён";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } mem_done[10:10] = 0;
+    };
+
+    reg flag_reg {
+        name = "Флаги ошибок";
+        desc = "Флаги арифметических ошибок, ошибок FIFO, RAM и конфигурации.";
+
+        field {
+            name = "Переполнение аккумулятора PE1";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } pe0_accum_overflow[0:0] = 0;
+
+        field {
+            name = "Переполнение аккумулятора PE2";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } pe1_accum_overflow[1:1] = 0;
+
+        field {
+            name = "Переполнение аккумулятора PE3";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } pe2_accum_overflow[2:2] = 0;
+
+        field {
+            name = "Переполнение аккумулятора PE4";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } pe3_accum_overflow[3:3] = 0;
+
+        field {
+            name = "Попытка записи в заполненный FIFO";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } fifo_overflow[4:4] = 0;
+
+        field {
+            name = "Попытка чтения из пустого FIFO";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } fifo_underflow[5:5] = 0;
+
+        field {
+            name = "Адрес за пределами входной RAM";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } mem_addr_error[6:6] = 0;
+
+        field {
+            name = "Недопустимый запрос к RAM";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } mem_access_error[7:7] = 0;
+
+        field {
+            name = "Недопустимая конфигурация ускорителя";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } config_error[8:8] = 0;
+
+        field {
+            name = "Результат после масштабирования выходит за допустимый диапазон";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } scale_overflow[9:9] = 0;
+    };
+
+    reg clip_counter_reg {
+        name = "Счётчик клиппирования";
+        desc = "Суммарное число результатов, подвергшихся клиппированию, по всем PE.";
+
+        field {
+            name = "Младшие 16 бит счётчика клиппирования";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } clip_counter_low[15:0] = 0;
+
+        field {
+            name = "Старшие 16 бит счётчика клиппирования";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } clip_counter_high[31:16] = 0;
+    };
+
+    reg clip_threshold_low_reg {
+        name = "Нижний порог клиппирования";
+        desc = "Нижняя знаковая граница клиппирования в единицах младшего разряда результата.";
+
+        field {
+            name = "Нижняя граница клиппирования";
+            sw = rw;
+            hw = r;
+        } clip_low[31:0] = 0;
+    };
+
+    reg clip_threshold_high_reg {
+        name = "Верхний порог клиппирования";
+        desc = "Верхняя знаковая граница клиппирования в единицах младшего разряда результата.";
+
+        field {
+            name = "Верхняя граница клиппирования";
+            sw = rw;
+            hw = r;
+        } clip_high[31:0] = 0;
+    };
+
+    reg int_frac_part_reg {
+        name = "Формат с фиксированной точкой";
+        desc = "Формат знаковых 16-битных операндов и результатов с фиксированной точкой.";
+
+        field {
+            name = "Число дробных разрядов операндов";
+            sw = rw;
+            hw = r;
+        } input_frac[3:0] = 0;
+
+        field {
+            name = "Число дробных разрядов результата";
+            sw = rw;
+            hw = r;
+        } output_frac[7:4] = 0;
+
+        field {
+            name = "Разрешение клиппирования";
+            sw = rw;
+            hw = r;
+        } clip_en[9:9] = 0;
+    };
+
+    reg input_output_reg {
+        name = "Размерности матриц";
+        desc = "Размерности матриц A (M × K), B (K × N) и C (M × N).";
+
+        field {
+            name = "Число строк матрицы A (M)";
+            sw = rw;
+            hw = r;
+        } input_rows[7:0] = 0;
+
+        field {
+            name = "Число столбцов матрицы A и строк матрицы B (K)";
+            sw = rw;
+            hw = r;
+        } input_cols[15:8] = 0;
+
+        field {
+            name = "Число столбцов матриц B и C (N)";
+            sw = rw;
+            hw = r;
+        } output_cols[23:16] = 0;
+    };
+
+    reg fifo_counter_reg {
+        name = "Счётчик FIFO";
+        desc = "Число 16-битных слов в выходном FIFO.";
+
+        field {
+            name = "Число слов в выходном FIFO";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } fifo_count[15:0] = 0;
+    };
+
+    reg mem_addr_reg {
+        name = "Адрес памяти";
+        desc = "Номер 16-битного слова во входной RAM.";
+
+        field {
+            name = "Номер слова во входной RAM";
+            sw = rw;
+            hw = r;
+        } mem_addr[31:0] = 0;
+    };
+
+    reg mem_wdata_reg {
+        name = "Данные для записи в память";
+        desc = "16-битное слово для записи во входную RAM.";
+
+        field {
+            name = "Записываемое слово";
+            sw = rw;
+            hw = r;
+        } mem_wdata[15:0] = 0;
+    };
+
+    reg mem_rdata_reg {
+        name = "Данные, считанные из памяти";
+        desc = "Последнее 16-битное слово, считанное из входной RAM.";
+
+        field {
+            name = "Считанное слово";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } mem_rdata[15:0] = 0;
+    };
+
+    reg mem_ctrl_reg {
+        name = "Управление памятью";
+        desc = "Запросы к RAM подаются импульсом на один такт. Завершение отмечается флагом STATUS.mem_done.";
+
+        field {
+            name = "Запрос записи во входную RAM";
+            sw = rw;
+            hw = r;
+            singlepulse;
+            swmod;
+        } mem_wr_req[0:0] = 0;
+
+        field {
+            name = "Запрос чтения из входной RAM";
+            sw = rw;
+            hw = r;
+            singlepulse;
+            swmod;
+        } mem_rd_req[1:1] = 0;
+    };
+
+    reg fifo_data_reg {
+        name = "Данные FIFO";
+        desc = "16-битный результат из выходного FIFO.";
+
+        field {
+            name = "Слово, считанное из выходного FIFO";
+            sw = rw;
+            hw = w;
+            we;
+            precedence = sw;
+        } fifo_rdata[15:0] = 0;
+    };
+
+    version_reg VERSION                         @ 0x00;
+    ctrl_reg CTRL                               @ 0x04;
+    status_reg STATUS                           @ 0x08;
+    flag_reg FLAG                               @ 0x0C;
+    clip_counter_reg CLIP_COUNTER               @ 0x10;
+    clip_threshold_low_reg CLIP_THRESHOLD_LOW   @ 0x14;
+    clip_threshold_high_reg CLIP_THRESHOLD_HIGH @ 0x18;
+    int_frac_part_reg INT_FRAC_PART             @ 0x1C;
+    input_output_reg INPUT_OUTPUT               @ 0x20;
+    fifo_counter_reg FIFO_COUNTER               @ 0x24;
+    mem_addr_reg MEM_ADDR                       @ 0x28;
+    mem_wdata_reg MEM_WDATA                     @ 0x2C;
+    mem_rdata_reg MEM_RDATA                     @ 0x30;
+    mem_ctrl_reg MEM_CTRL                       @ 0x34;
+    fifo_data_reg FIFO_DATA                     @ 0x38;
+};
