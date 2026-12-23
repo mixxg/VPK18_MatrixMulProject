@@ -1,0 +1,4 @@
+addrmap matrixmul_map {
+    name = "Карта регистров ускорителя матричных операций";
+    matrixmul_rf MATMUL_BLOCK @ 0x0;
+};
